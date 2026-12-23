@@ -87,17 +87,17 @@ The main decision was to put the operating calendar on the brand process and the
 
 **2. How does the system generate a roster and decide whether it meets the constraints?**
 
-For every employee and day the scheduler decides "working" or "off", and for every brand process and day it decides who covers. Breaking a mandatory rule has a very high penalty and missing a preference has a small one. OR-Tools looks for the plan with the lowest total. It drafts the month week by week, then improves the whole month.
+The system first checks the weekly offs and working days working days of all the employees and then it checks the brands working days , process and shift and based and on those imformation it allocoates a employee a procees  after that these the system check if it meets all the constraints and if it does , it sucessfully generates a roster plan .
 
 A separate checker then tests the saved roster against every rule. It does not rely on the scheduler, so it also catches manual edits and rules that change later.
 
 **3. How did you handle single-resource brands versus brands with several employees?**
 
-Both use the same check: people on duty compared with people needed. The difference is in the result. A single-resource brand needs a backup every time its employee is off, so the scheduler spreads those offs across the week to avoid too many on the same day. A brand with several people has a gap only when fewer remain than the minimum.
+Both use the same check. A single-resource brand needs a backup every time its employee is off, so the scheduler spreads those offs across the week to avoid too many on the same day. A brand with several people has a gap only when fewer remain than the minimum.
 
 **4. What happens when someone who manages all processes for a brand is unavailable on a required day?**
 
-Before the leave is approved, the app shows which brands would lose cover. After approval, it reports one coverage gap for the brand and lists people with the right skills, shift and free hours. The manager can assign one, move someone's weekly off, or ask for a repair. A repair only reopens the weeks with a problem and is applied only after approval.
+Before the leave is approved , the system check wheter comapny would losee cover and what are the requirments for that specific process for a company and then it searches for an employee with same skill and then complete the task . if theres an emploeyee with same skills it asigns it and generate the updated plan
 
 **5. How does the system handle conflicting requirements or insufficient staffing?**
 
@@ -113,8 +113,8 @@ I would first measure how long the scheduler takes with the larger team. Then I 
 
 **8. What would you improve first with one more week?**
 
-Accounts for pod leads, so each lead can review their own pod before the operations manager publishes. After that, notifications to employees when a published roster changes.
+Accounts for pod leads, so each lead can review their own pod before the operations manager publishes. After that, notifications to employees when a published roster changes. it would make clarity about which pod which be working on what and whether is there any issue before the roster changes are published
 
 ## AI tools
 
-I built this with Claude, which wrote most of the code, the tests and the first draft of this README from the assignment brief.
+I built this with Claude, which wrote most of the code, the tests and the first draft of this README from the assignment brief. the idea and the way of approach was by myself . I used google or tools for calculations 
