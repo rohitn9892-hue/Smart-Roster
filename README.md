@@ -87,7 +87,7 @@ The main decision was to put the operating calendar on the brand process and the
 
 **2. How does the system generate a roster and decide whether it meets the constraints?**
 
-The system first checks the weekly offs and working days working days of all the employees and then it checks the brands working days , process and shift and based and on those imformation it allocoates a employee a procees  after that these the system check if it meets all the constraints and if it does , it sucessfully generates a roster plan .
+The system first checks the weekly offs and working days working days of all the employees and then it checks the brands working days , process and shift and based and on those imformation it allocoates a employee a procees  after that these the system check if it meets all the constraints and if it does , it sucessfully generates a roster plan. and if theres even plan that cannot cover all the rules , the optimizer generates plan which a smallest gap.
 
 A separate checker then tests the saved roster against every rule. It does not rely on the scheduler, so it also catches manual edits and rules that change later.
 
@@ -97,7 +97,7 @@ Both use the same check. A single-resource brand needs a backup every time its e
 
 **4. What happens when someone who manages all processes for a brand is unavailable on a required day?**
 
-Before the leave is approved , the system check wheter comapny would losee cover and what are the requirments for that specific process for a company and then it searches for an employee with same skill and then complete the task . if theres an emploeyee with same skills it asigns it and generate the updated plan
+Before the leave is approved , the system check wheter comapny would losee cover and what are the requirments for that specific process for a company and then it searches for an employee with same skill and then complete the task . if theres an emploeyee with same skills it suggest it and generate the updated plan and shows it to the manager.
 
 **5. How does the system handle conflicting requirements or insufficient staffing?**
 
@@ -117,4 +117,4 @@ Accounts for pod leads, so each lead can review their own pod before the operati
 
 ## AI tools
 
-I built this with Claude, which wrote most of the code, the tests and the first draft of this README from the assignment brief. the idea and the way of approach was by myself . I used google or tools for calculations 
+I built this with the help of Claude, which wrote most of the code, the tests and the first draft of this README from the assignment brief.
