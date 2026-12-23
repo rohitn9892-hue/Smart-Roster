@@ -1,0 +1,19 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro opts(items, selected) %}{% for v, label in items %}<option value="{{ v }}" {{ 'selected' if v == selected }}>{{ label }}</option>{% endfor %}{% endmacro %}
+{% macro fix(o, d, next) %}
+<form method="post" action="{{ url_for('main.apply_fix') }}" class="fix">{{ token() }}
+  <input type="hidden" name="d" value="{{ d }}"><input type="hidden" name="e" value="{{ o.emp }}">
+  <input type="hidden" name="bps" value="{{ o.bps|join(',') }}"><input type="hidden" name="swap" value="{{ o.swap_to or '' }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <span>{{ o.text }}</span><button class="btn small">{{ 'Swap and assign' if o.swap_to else 'Assign' }}</button>
+</form>
+{% endmacro %}
+{% macro rules(x) %}
+<label>Operating calendar<select name="calendar">{{ opts(CALENDARS.items(), x.calendar if x else 'ALL_DAYS') }}</select></label>
+<label>Shift<select name="shift">{{ opts(SHIFTS.items(), x.shift if x else 'DAY') }}</select></label>
+<label>Hours per person a day<input type="number" name="hours" step="0.5" min="0.5" max="12" value="{{ x.hours if x else 2 }}"></label>
+<label>Minimum people<input type="number" name="min_staff" min="0" max="20" value="{{ x.min_staff if x else 1 }}"></label>
+<fieldset class="week"><legend>Different minimum on a weekday (optional)</legend>
+{% for w in WEEKDAYS %}<label>{{ w }}<input type="number" min="0" max="20" name="min_{{ loop.index0 }}" value="{{ (x.min_by_weekday or {}).get(loop.index0|string, '') if x else '' }}"></label>{% endfor %}
+</fieldset>
+{% endmacro %}

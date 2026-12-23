@@ -1,0 +1,6 @@
+{% import '_macros.html' as ui with context %}
+<h2>{{ b.label }}</h2><p class="muted">{{ d|nice }}. Needs {{ need }}, has {{ duty|length }}. {{ CALENDARS[b.calendar] }}.</p>
+<h3>On duty</h3>{% for e in duty %}{% if e.id in covers %}<form method="post" action="{{ url_for('main.remove_cover') }}" class="fix">{{ ui.token() }}<input type="hidden" name="d" value="{{ d }}"><input type="hidden" name="e" value="{{ e.id }}"><input type="hidden" name="b" value="{{ b.id }}"><input type="hidden" name="next" value="{{ back }}"><span>{{ e.name }} (backup)</span><button class="btn small">Remove</button></form>{% else %}<p>{{ e.name }}</p>{% endif %}{% else %}<p>Nobody</p>{% endfor %}
+{% if away %}<h3>Assigned but away</h3><p>{% for e in away %}{{ e.name }} ({{ STATUS.get(snap.status.get((e.id, d)), 'not planned')|lower }}){{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% if why %}<p class="note warn">{{ why }}</p>{% endif %}
+{% if options %}<h3>Who else could cover</h3>{% for o in options %}{{ ui.fix(o, d, back) }}{% endfor %}{% endif %}

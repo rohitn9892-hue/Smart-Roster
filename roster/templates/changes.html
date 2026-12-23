@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Changes{% endblock %}{% block body %}
+<h1>Leave and changes</h1>
+<div class="cols"><section>{% set waiting = leaves|selectattr('status','equalto','PENDING')|list %}
+<h2>Waiting for approval ({{ waiting|length }})</h2><ul class="issues">
+{% for l in waiting %}<li class="issue {{ 'must' if impact[l.id] else 'fine' }}"><div><span class="tag">{{ LEAVE_KINDS[l.kind] }}</span><h3>{{ l.employee.name }}, {{ l.start|nice }}{% if l.end != l.start %} to {{ l.end|nice }}{% endif %}</h3>{% if l.note %}<p>{{ l.note }}</p>{% endif %}
+{% if impact[l.id] %}<p><b>If approved, these lose cover:</b></p><ul>{% for d, brand, opts in impact[l.id] %}<li>{{ d|nice }}: {{ brand }}. {{ opts[0].text if opts else 'No simple backup found; run a repair after approving.' }}</li>{% endfor %}</ul>{% else %}<p>No brand loses cover in the rosters made so far.</p>{% endif %}</div>
+<div class="actions">{% for a in ['approve','reject'] %}<form method="post" action="{{ url_for('main.decide_leave', leave_id=l.id, action=a) }}">{{ ui.token() }}<button class="btn small {{ 'main' if a == 'approve' }}">{{ a|title }}</button></form>{% endfor %}</div></li>
+{% else %}<li class="card">No requests are waiting.</li>{% endfor %}</ul>
+<h2>Approved</h2><table class="list"><tr><th>Employee</th><th>Dates</th><th>Type</th><th></th></tr>{% for l in leaves if l.status == 'APPROVED' %}<tr><td>{{ l.employee.name }}</td><td>{{ l.start|nice }}{% if l.end != l.start %} to {{ l.end|nice }}{% endif %}</td><td>{{ LEAVE_KINDS[l.kind] }}</td><td><form method="post" action="{{ url_for('main.decide_leave', leave_id=l.id, action='cancel') }}" data-confirm="Cancel this leave?">{{ ui.token() }}<button class="link">Cancel leave</button></form></td></tr>{% endfor %}</table></section>
+<section class="side"><h2>New request</h2><form method="post" action="{{ url_for('main.add_leave') }}" class="card stack">{{ ui.token() }}
+<label>Employee<select name="employee_id" required><option value="">Choose</option>{% for e in employees %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}</select></label>
+<label>Type<select name="kind">{{ ui.opts(LEAVE_KINDS.items(), 'LEAVE') }}</select></label>
+<label>First day<input type="date" name="start" value="{{ first }}" required></label><label>Last day<input type="date" name="end" value="{{ first }}" required></label>
+<label>Note<input name="note" maxlength="160"></label><button class="btn main">Add request</button></form>
+<h2>Activity in {{ first.strftime('%B') }}</h2><ul class="log">{% for l in logs %}<li>{{ l.text }}{% if l.after_publish %} <span class="tag">after publishing</span>{% endif %}</li>{% else %}<li>Nothing yet.</li>{% endfor %}</ul></section></div>{% endblock %}

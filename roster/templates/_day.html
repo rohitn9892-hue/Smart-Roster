@@ -1,0 +1,10 @@
+{% import '_macros.html' as ui with context %}
+<h2>{{ emp.name }}</h2><p class="muted">{{ d|nice }}{% if d in snap.holidays %}, {{ snap.holidays[d] }}{% endif %}. Now: <b>{{ STATUS.get(row.status, 'Not planned') if row else 'Not planned' }}</b></p>
+{% if own %}<p>Regular work this day: {% for b in own %}{{ b.label }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% for b in covering %}<form method="post" action="{{ url_for('main.remove_cover') }}" class="fix">{{ ui.token() }}<input type="hidden" name="d" value="{{ d }}"><input type="hidden" name="e" value="{{ emp.id }}"><input type="hidden" name="b" value="{{ b.id }}"><input type="hidden" name="next" value="{{ back }}"><span>Covering {{ b.label }}</span><button class="btn small">Remove</button></form>{% endfor %}
+{% if on_leave %}<p class="note">This is approved {{ STATUS[on_leave]|lower }}. To change it, cancel the leave on the Changes page.</p>{% else %}
+{% if impact %}<p class="note warn">If {{ emp.name }} is away this day, these brands lose cover: {{ impact|join(', ') }}.</p>{% else %}<p class="note">No brand loses cover if {{ emp.name }} is away this day.</p>{% endif %}
+<form method="post" action="{{ url_for('main.edit_day') }}" class="choices">{{ ui.token() }}<input type="hidden" name="e" value="{{ emp.id }}"><input type="hidden" name="d" value="{{ d }}"><input type="hidden" name="next" value="{{ back }}">
+{% for c in ['W','WO'] + (['PH'] if d in snap.holidays else []) %}<button class="btn" name="status" value="{{ c }}" {{ 'disabled' if row and row.status == c }}>{{ STATUS[c] }}</button>{% endfor %}
+{% if row and row.locked %}<button class="btn" name="unlock" value="1">Unlock</button>{% endif %}</form>
+<p class="muted">Your edits are locked, so regenerating keeps them.</p>{% endif %}

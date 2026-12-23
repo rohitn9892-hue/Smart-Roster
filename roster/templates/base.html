@@ -1,0 +1,21 @@
+{% import '_macros.html' as ui with context %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Smart Roster{% endblock %}</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="top">
+  <a class="logo" href="{{ url_for('main.overview') }}">Smart Roster</a>
+  <nav>{% for ep, label in [('main.overview','Overview'),('main.roster_view','Roster'),('main.conflicts','Conflicts'),('main.changes','Changes'),('setup.employees','Setup')] %}
+    <a href="{{ url_for(ep) }}" {{ 'aria-current=page' if request.endpoint == ep or (label == 'Setup' and request.blueprint == 'setup') }}>{{ label }}</a>{% endfor %}</nav>
+  {% if first %}<div class="month"><a href="{{ url_for(request.endpoint, m=prev_m, view=view) }}" aria-label="Previous month">&lsaquo;</a>
+    <strong>{{ first.strftime('%B %Y') }}</strong><a href="{{ url_for(request.endpoint, m=next_m, view=view) }}" aria-label="Next month">&rsaquo;</a></div>{% endif %}
+  {% if session.user %}<form method="post" action="{{ url_for('main.logout') }}">{{ ui.token() }}<button class="link">Sign out</button></form>{% endif %}
+</header>
+<main>
+{% for cat, msg in get_flashed_messages(with_categories=true) %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+<dialog id="dialog"><button class="close" aria-label="Close">&times;</button><div></div></dialog>
+<div id="busy" hidden><p>Planning the month. This can take up to a minute.</p></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>

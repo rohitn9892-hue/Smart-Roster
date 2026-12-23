@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: smart-roster
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && flask --app wsgi init-demo
+    startCommand: gunicorn wsgi:app --workers 1 --threads 4 --timeout 180
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SOLVER_SECONDS
+        value: 40

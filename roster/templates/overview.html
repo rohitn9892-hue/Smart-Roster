@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% block body %}
+<div class="head"><div><h1>{{ first.strftime('%B %Y') }} roster</h1>
+<p class="muted">{{ snap.emps|length }} employees, {{ brands }} brands, {{ snap.bps|length }} brand processes. {{ solo }} brands depend on one person.</p></div>
+<div class="actions">
+{% if roster %}<span class="badge {{ roster.status|lower }}">{{ roster.status|title }} v{{ roster.version }}</span>
+<a class="btn" href="{{ url_for('main.export') }}">Export roster</a><a class="btn" href="{{ url_for('main.export', kind='coverage') }}">Export coverage</a>{% endif %}
+</div></div>
+{% if not roster %}
+<section class="card empty"><h2>No roster for this month yet</h2>
+<p>The scheduler plans everyone's weekly offs around brand calendars, holidays and approved leave, then arranges backups.</p>
+<form method="post" action="{{ url_for('main.generate') }}" data-busy>{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}"><button class="btn main">Generate roster</button></form></section>
+{% if must %}<h2>Fix the setup first</h2><ul class="issues">{% for i in must %}{% include '_issue.html' %}{% endfor %}</ul>{% endif %}
+{% else %}
+<section class="stats">
+  <div><b class="{{ 'ok' if coverage == 100 else 'no' }}">{{ '%.1f'|format(coverage - 0.05 if 99.9 < coverage < 100 else coverage) }}%</b><span>required coverage met</span></div>
+  <div><b class="{{ 'no' if must else 'ok' }}">{{ must|length }}</b><span>mandatory issues</span></div>
+  <div><b>{{ prefs|length }}</b><span>people with a missed preference</span></div>
+  <div><b>{{ pending }}</b><span><a href="{{ url_for('main.changes') }}">leave requests waiting</a></span></div>
+</section>
+<section class="card"><h2>Each day at a glance</h2>
+<div class="strip">{% for x in days %}<div class="{{ 'gap' if x.gaps }}" title="{{ x.day|nice }}: {{ x.work }} working, {{ x.off }} off, {{ x.gaps }} brands with a gap">
+<small>{{ WEEKDAYS[x.day.weekday()][0] }}</small><strong>{{ x.day.day }}</strong><i style="height:{{ (46 * x.work / (snap.emps|length or 1))|round }}px"></i><span>{{ x.work }}</span>
+{% if x.day in snap.holidays %}<em title="{{ snap.holidays[x.day] }}">PH</em>{% endif %}</div>{% endfor %}</div>
+<p class="muted">Bars show people working. Red days have at least one brand without enough cover. PH is a public holiday.</p></section>
+<div class="cols"><section><h2>Needs attention</h2>
+{% if must %}<ul class="issues">{% for i in must[:4] %}{% include '_issue.html' %}{% endfor %}</ul>
+<a href="{{ url_for('main.conflicts') }}">See all {{ must|length }} issues</a>
+{% else %}<p class="card">Every required brand process is covered and every mandatory rule is met.</p>{% endif %}</section>
+<section class="side"><h2>Actions</h2><div class="card stack">
+{% if roster.status == 'DRAFT' %}<form method="post" action="{{ url_for('main.publish') }}" class="stack">{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}">
+{% if must %}<label>Why publish with open issues?<input name="note" maxlength="300" placeholder="Brand agreed to a closure"></label>{% endif %}<button class="btn main">Publish roster</button></form>
+{% else %}<form method="post" action="{{ url_for('main.unpublish') }}">{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}"><button class="btn">Move back to draft</button></form>{% endif %}
+<form method="post" action="{{ url_for('main.generate') }}" data-busy data-confirm="Plan the whole month again? The current plan will be replaced.">{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}">
+<label class="check"><input type="checkbox" name="keep" checked> Keep my {{ edits }} manual edits</label><button class="btn">Regenerate month</button></form></div>
+<h2>Recent activity</h2><ul class="log">{% for l in logs %}<li>{{ l.text }}{% if l.after_publish %} <span class="tag">after publishing</span>{% endif %}</li>{% endfor %}</ul></section></div>
+{% endif %}{% endblock %}

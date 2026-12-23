@@ -1,0 +1,8 @@
+<li class="issue {{ 'must' if i.level == 'Mandatory' else 'pref' }}">
+  <div><span class="tag">{{ i.kind }}</span><h3>{{ i.title }}</h3><p>{{ i.detail }}</p>
+  {% if roster %}{% for o in i.options %}{{ ui.fix(o, i.day, request.full_path) }}{% endfor %}{% endif %}</div>
+  {% if i.kind in ('Nobody assigned','Shift clash') %}<a class="btn small" href="{{ url_for('setup.brand', brand_id=i.brand_id) }}">Open brand</a>
+  {% elif i.kind in ('Skill missing','Overlapping work') %}<a class="btn small" href="{{ url_for('setup.employee', emp_id=i.emp_id) }}">Open employee</a>
+  {% elif i.brand_id %}<a class="btn small" href="{{ url_for('main.roster_view', view='brand', id=i.brand_id) }}">See brand</a>
+  {% elif i.emp_id %}<a class="btn small" href="{{ url_for('main.roster_view', view='employee', id=i.emp_id) }}">See employee</a>{% endif %}
+</li>

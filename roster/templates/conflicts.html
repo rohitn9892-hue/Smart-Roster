@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block title %}Conflicts{% endblock %}{% block body %}
+<div class="head"><div><h1>Conflicts</h1><p class="muted">Checked live against the current rules, so changes in Setup or leave show up here straight away.</p></div>
+{% if roster and must and not proposal %}<form method="post" action="{{ url_for('main.repair') }}" data-busy>{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}"><button class="btn main">Suggest a repair</button></form>{% endif %}</div>
+{% if proposal %}<section class="card proposal" id="proposal"><h2>Suggested repair</h2>
+{% if proposal.days or proposal.covers %}<p>Mandatory issues go from <b>{{ proposal.before }}</b> to <b>{{ proposal.after }}</b>. Only weeks with a problem are touched. Nothing changes until you approve.</p>
+<ul>{% for d, n, old, new in proposal.days %}<li>{{ d|nice }}: {{ n }} changes from {{ STATUS.get(old, 'not planned')|lower }} to <b>{{ STATUS[new]|lower }}</b></li>{% endfor %}
+{% for d, n, brand, procs, add in proposal.covers %}<li>{{ d|nice }}: {{ n }} {{ 'covers' if add else 'no longer covers' }} <b>{{ brand }}</b> ({{ procs }})</li>{% endfor %}</ul>
+<div class="actions"><form method="post" action="{{ url_for('main.repair_apply') }}">{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}"><button class="btn main">Approve changes</button></form>
+{% else %}<p>The scheduler found no change that improves this roster. The remaining issues need a decision from you: move a leave, train a backup, change a rule, or agree a closure with the brand.</p><div class="actions">{% endif %}
+<form method="post" action="{{ url_for('main.repair_discard') }}">{{ ui.token() }}<input type="hidden" name="m" value="{{ m }}"><button class="btn">Discard</button></form></div></section>{% endif %}
+<h2>Mandatory ({{ must|length }})</h2>
+{% if must %}<ul class="issues">{% for i in must %}{% include '_issue.html' %}{% endfor %}</ul>{% else %}<p class="card">{{ 'No mandatory rule is broken.' if roster else 'The setup has no problems. Generate a roster to check coverage.' }}</p>{% endif %}
+<h2>Preferences ({{ prefs|length }})</h2>
+{% if prefs %}<ul class="issues">{% for i in prefs %}{% include '_issue.html' %}{% endfor %}</ul>{% else %}<p class="card">Every preference is met.</p>{% endif %}{% endblock %}

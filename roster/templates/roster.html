@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}Roster{% endblock %}{% block body %}
+<div class="head"><h1>Roster</h1><div class="tabs">{% for v in ['company','pod','brand','process','employee'] %}<a href="{{ url_for('main.roster_view', view=v) }}" {{ 'aria-current=page' if v == view }}>{{ v|title }}</a>{% endfor %}</div>
+{% if options %}<form><input type="hidden" name="view" value="{{ view }}"><select name="id" aria-label="Choose {{ view }}" onchange="this.form.submit()">{% if view != 'employee' %}<option value="">All</option>{% endif %}{{ ui.opts(options, pick) }}</select></form>{% endif %}</div>
+{% if not roster %}<section class="card empty"><h2>No roster for this month yet</h2><p><a href="{{ url_for('main.overview') }}">Generate it from the overview.</a></p></section>
+{% elif view == 'employee' %}
+{% if emp %}<section class="stats">{% for c, n in counts.items() %}<div><b>{{ n }}</b><span>{{ STATUS[c]|lower }} days</span></div>{% endfor %}<div><b>{{ credits }}</b><span>comp-offs earned this month</span></div></section>
+<div class="cols"><section><div class="cal">{% for w in WEEKDAYS %}<b>{{ w }}</b>{% endfor %}{% for _ in range(first.weekday()) %}<span></span>{% endfor %}
+{% for d in snap.days %}{% set c = snap.status.get((emp.id, d)) %}<button class="c-{{ c }}" data-dialog="{{ url_for('main.day_dialog', e=emp.id, d=d) }}"><strong>{{ d.day }}</strong> {{ STATUS.get(c, 'Not planned') }}{% if (emp.id, d) in snap.locked %} (locked){% endif %}{% for x in cover_on[d] %}<small>+ {{ x }}</small>{% endfor %}{% if d in snap.holidays %}<small>{{ snap.holidays[d] }}</small>{% endif %}</button>{% endfor %}</div></section>
+<section class="side card"><h2>{{ emp.name }}</h2><p>{{ emp.role }}, {{ emp.shift|lower }} shift, {{ emp.capacity|round(1) }}h a day<br>{{ 'Fixed' if emp.off_fixed else 'Preferred' }} weekly off: {{ WEEKDAYS[emp.off_day] }}</p>
+<h3>Regular work</h3><ul>{% for b in own %}<li>{{ b.label }} ({{ b.hours }}h)</li>{% else %}<li>None. Covers for others.</li>{% endfor %}</ul></section></div>{% endif %}
+{% else %}
+<div class="tools"><input id="filter" type="search" placeholder="Filter by name" aria-label="Filter by name">
+<p class="legend">{% if view in ('company','pod') %}<span class="c-W">W</span> working <span class="c-W cov">W</span> also covering another brand <span class="c-WO">WO</span> weekly off <span class="c-PH">PH</span> holiday <span class="c-L">L</span> leave <span class="c-CO">CO</span> comp-off <span class="c-W lock">W</span> locked by you
+{% else %}<span class="have">1</span> covered <span class="have bk">1</span> covered with a backup <span class="miss">0/1</span> gap <span class="shut">-</span> brand closed{% endif %}</p></div>
+<div class="gridwrap"><table class="grid"><thead><tr><th>{{ 'Employee' if view in ('company','pod') else 'Brand and process' }}</th>{% for d in snap.days %}<th class="{{ 'sun' if d.weekday() == 6 }} {{ 'ph' if d in snap.holidays }} {{ 'gapday' if d in gap_days }}" title="{{ snap.holidays.get(d, '') }}"><small>{{ WEEKDAYS[d.weekday()][:2] }}</small>{{ d.day }}</th>{% endfor %}</tr></thead>
+{% for label, rows in groups %}<tbody><tr class="group"><th colspan="{{ snap.days|length + 1 }}"><span>{{ label }}</span></th></tr>
+{% for r in rows %}
+{% if view in ('company','pod') %}<tr data-name="{{ r.name|lower }}"><th><a href="{{ url_for('main.roster_view', view='employee', id=r.id) }}">{{ r.name }}</a><small>{{ r.role if r.role != 'Executive' else (snap.bps[snap.emp_bps[r.id][0]].brand if snap.emp_bps[r.id] else 'Unassigned') }}</small></th>
+{% for d in snap.days %}{% set c = snap.status.get((r.id, d)) %}<td><button class="c-{{ c }} {{ 'cov' if c == 'W' and snap.cover_hours(r.id, d) }} {{ 'lock' if (r.id, d) in snap.locked }} {{ 'bad' if (r.id, d) in flagged }}" data-dialog="{{ url_for('main.day_dialog', e=r.id, d=d) }}" aria-label="{{ r.name }}, {{ d|nice }}, {{ STATUS.get(c, 'not planned') }}">{{ c or '?' }}</button></td>{% endfor %}</tr>
+{% else %}<tr data-name="{{ r.label|lower }}"><th>{{ r.process if view == 'brand' else r.brand }}<small>{% for e in snap.assigned[r.id] %}{{ snap.emps[e].name }}{{ ', ' if not loop.last }}{% else %}Nobody assigned{% endfor %}</small></th>
+{% for d in snap.days %}{% set n = snap.need(r.id, d) %}{% set duty = snap.on_duty(r.id, d) %}<td>{% if not n %}<span class="shut" title="Closed">-</span>{% else %}<button class="{{ 'miss' if duty|length < n else 'have' }} {{ 'bk' if snap.covers.get((r.id, d)) }}" data-dialog="{{ url_for('main.cover_dialog', b=r.id, d=d) }}" aria-label="{{ r.label }}, {{ d|nice }}, {{ duty|length }} of {{ n }}">{{ duty|length }}{{ '/%d'|format(n) if duty|length < n or n > 1 }}</button>{% endif %}</td>{% endfor %}</tr>{% endif %}
+{% endfor %}</tbody>{% endfor %}</table></div>
+<p class="muted">Click any day to see who is on duty, change it or find a backup.</p>
+{% endif %}{% endblock %}

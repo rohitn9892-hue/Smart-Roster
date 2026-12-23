@@ -1,0 +1,13 @@
+{% extends 'setup_base.html' %}{% block setup %}<form method="post" class="card form">{{ ui.token() }}<h2>{{ e.name or 'New employee' }}</h2>
+<label>Name<input name="name" value="{{ e.name }}" maxlength="80" required></label>
+<label>Pod<select name="pod_id"><option value="">None</option>{% for p in pods %}<option value="{{ p.id }}" {{ 'selected' if p.id == e.pod_id }}>{{ p.name }}</option>{% endfor %}</select></label>
+<label>Role<select name="role">{% for r in roles %}<option {{ 'selected' if r == e.role }}>{{ r }}</option>{% endfor %}</select></label>
+<label>Shift<select name="shift">{{ ui.opts(SHIFTS.items(), e.shift) }}</select></label>
+<label>Daily hours<input type="number" name="capacity_hours" step="0.5" min="1" max="12" value="{{ e.capacity_hours }}"></label>
+<label>Weekly offs per week<input type="number" name="offs_per_week" min="1" max="3" value="{{ e.offs_per_week }}"></label>
+<label>Weekly off day<select name="off_day">{% for w in WEEKDAYS %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == e.off_day }}>{{ w }}</option>{% endfor %}</select></label>
+<label>This day is<select name="off_kind">{{ ui.opts([('preferred','Preferred: can move for coverage'),('fixed','Fixed: must be off')], 'fixed' if e.off_fixed else 'preferred') }}</select></label>
+<fieldset><legend>Trained for</legend>{% for p in processes %}<label class="check"><input type="checkbox" name="skills" value="{{ p.id }}" {{ 'checked' if p in e.skills }}> {{ p.name }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Options</legend><label class="check"><input type="checkbox" name="can_backup" {{ 'checked' if e.can_backup }}> The scheduler may use this person as a backup</label><label class="check"><input type="checkbox" name="active" {{ 'checked' if e.active != false }}> Active</label></fieldset>
+<button class="btn main">Save employee</button></form>
+{% if e.id %}<form method="post" action="{{ url_for('setup.employee_delete', emp_id=e.id) }}" data-confirm="Delete {{ e.name }} and their roster history? To keep history, mark them inactive instead.">{{ ui.token() }}<button class="link danger">Delete employee</button></form>{% endif %}{% endblock %}
