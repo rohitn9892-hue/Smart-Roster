@@ -5,8 +5,8 @@
 <body>
 <header class="top">
   <a class="logo" href="{{ url_for('main.overview') }}">Smart Roster</a>
-  <nav>{% for ep, label in [('main.overview','Overview'),('main.roster_view','Roster'),('main.conflicts','Conflicts'),('main.changes','Changes'),('setup.employees','Setup')] %}
-    <a href="{{ url_for(ep) }}" {{ 'aria-current=page' if request.endpoint == ep or (label == 'Setup' and request.blueprint == 'setup') }}>{{ label }}</a>{% endfor %}</nav>
+  {% if request.endpoint != 'main.login' %}<nav>{% for ep, label in [('main.overview','Overview'),('main.roster_view','Roster'),('main.conflicts','Conflicts'),('main.changes','Changes'),('setup.employees','Setup')] %}
+    <a href="{{ url_for(ep) }}" {{ 'aria-current=page' if request.endpoint == ep or (label == 'Setup' and request.blueprint == 'setup') }}>{{ label }}</a>{% endfor %}</nav>{% endif %}
   {% if first %}<div class="month"><a href="{{ url_for(request.endpoint, m=prev_m, view=view) }}" aria-label="Previous month">&lsaquo;</a>
     <strong>{{ first.strftime('%B %Y') }}</strong><a href="{{ url_for(request.endpoint, m=next_m, view=view) }}" aria-label="Next month">&rsaquo;</a></div>{% endif %}
   {% if session.user %}<form method="post" action="{{ url_for('main.logout') }}">{{ ui.token() }}<button class="link">Sign out</button></form>{% endif %}

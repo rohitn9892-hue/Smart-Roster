@@ -2,8 +2,9 @@
 
 Plans monthly rosters for a customer operations team that runs support, abandoned cart, NDR and other processes for many D2C brands. It generates the month, checks it against every rule, explains each gap and suggests who can fill it.
 
-**Live app:** ADD YOUR LINK
-**Sign in:** ADD USERNAME AND PASSWORD, IF ANY
+**Live app:** https://smart-roster-jvq4.onrender.com
+
+**Sign in:** username `manager`. The password is in the submission email.
 
 The free server sleeps when unused, so the first page can take about a minute to open. See [APPROACH.md](APPROACH.md) for the approach note.
 
